@@ -1,21 +1,23 @@
-import db from '../config/database.js';
+import db from "../config/database.js";
 
 export const getCart = (req, res, next) => {
   try {
     const cartItems = db.getCartByUser(req.user.id);
-    
+
     // Enrich cart items with product details
-    const enrichedCart = cartItems.map(item => {
+    const enrichedCart = cartItems.map((item) => {
       const product = db.getProductById(item.productId);
       return {
         ...item,
-        product: product ? {
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          images: product.images,
-          stock: product.stock
-        } : null
+        product: product
+          ? {
+              id: product.id,
+              name: product.name,
+              price: product.price,
+              images: product.images,
+              stock: product.stock,
+            }
+          : null,
       };
     });
 
@@ -28,8 +30,8 @@ export const getCart = (req, res, next) => {
       data: {
         items: enrichedCart,
         subtotal: parseFloat(subtotal.toFixed(2)),
-        itemCount: enrichedCart.length
-      }
+        itemCount: enrichedCart.length,
+      },
     });
   } catch (error) {
     next(error);
@@ -45,19 +47,19 @@ export const addToCart = (req, res, next) => {
     if (!product) {
       return res.status(404).json({
         success: false,
-        message: 'Product not found'
+        message: "Product not found",
       });
     }
 
     // Check stock
     const cartItems = db.getCartByUser(req.user.id);
-    const existingItem = cartItems.find(item => item.productId === productId);
+    const existingItem = cartItems.find((item) => item.productId === productId);
     const currentQuantity = existingItem ? existingItem.quantity : 0;
-    
+
     if (product.stock < currentQuantity + quantity) {
       return res.status(400).json({
         success: false,
-        message: 'Insufficient stock'
+        message: "Insufficient stock",
       });
     }
 
@@ -66,15 +68,15 @@ export const addToCart = (req, res, next) => {
       userId: req.user.id,
       productId,
       quantity: parseInt(quantity),
-      addedAt: new Date().toISOString()
+      addedAt: new Date().toISOString(),
     };
 
     db.addToCart(cartItem);
 
     res.status(201).json({
       success: true,
-      message: 'Item added to cart',
-      data: cartItem
+      message: "Item added to cart",
+      data: cartItem,
     });
   } catch (error) {
     next(error);
@@ -91,7 +93,7 @@ export const updateCartItem = (req, res, next) => {
     if (!product) {
       return res.status(404).json({
         success: false,
-        message: 'Product not found'
+        message: "Product not found",
       });
     }
 
@@ -99,23 +101,27 @@ export const updateCartItem = (req, res, next) => {
     if (product.stock < quantity) {
       return res.status(400).json({
         success: false,
-        message: 'Insufficient stock'
+        message: "Insufficient stock",
       });
     }
 
-    const updatedItem = db.updateCartItem(req.user.id, productId, parseInt(quantity));
+    const updatedItem = db.updateCartItem(
+      req.user.id,
+      productId,
+      parseInt(quantity)
+    );
 
     if (!updatedItem) {
       return res.status(404).json({
         success: false,
-        message: 'Cart item not found'
+        message: "Cart item not found",
       });
     }
 
     res.json({
       success: true,
-      message: 'Cart item updated',
-      data: updatedItem
+      message: "Cart item updated",
+      data: updatedItem,
     });
   } catch (error) {
     next(error);
@@ -131,13 +137,13 @@ export const removeFromCart = (req, res, next) => {
     if (!removedItem) {
       return res.status(404).json({
         success: false,
-        message: 'Cart item not found'
+        message: "Cart item not found",
       });
     }
 
     res.json({
       success: true,
-      message: 'Item removed from cart'
+      message: "Item removed from cart",
     });
   } catch (error) {
     next(error);
@@ -150,10 +156,9 @@ export const clearCart = (req, res, next) => {
 
     res.json({
       success: true,
-      message: 'Cart cleared'
+      message: "Cart cleared",
     });
   } catch (error) {
     next(error);
   }
 };
-
