@@ -66,27 +66,9 @@ marketplace/
    npm install
    ```
 
-3. **Set up environment variables**
-   ```bash
-   cp .env.example .env
-   ```
-   
-   Edit `.env` and set your configuration:
-   ```
-   PORT=3000
-   NODE_ENV=development
-   JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
-   JWT_EXPIRES_IN=7d
-   ```
-
-4. **Start the server**
+3. **Start the server**
    ```bash
    npm start
-   ```
-   
-   For development with auto-reload:
-   ```bash
-   npm run dev
    ```
 
 The server will start on `http://localhost:3000`
